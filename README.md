@@ -23,7 +23,7 @@ manta-transfer create
 
 This will:
 1. Generate a unique UUID for the transfer
-2. Create a directory in your Manta storage
+2. Sign a PUT URL for uploading
 3. Output a `curl` command to copy and run on the source machine
 
 ### Get download instructions
@@ -46,7 +46,7 @@ Transfer created: 3769442F-CE21-4668-A5F1-C8A15705917B
 On the source computer, set the file path and run:
 
 FILE=/path/to/file/to/upload
-curl -X PUT -T "${FILE?}" 'https://us-central.manta.mnx.io/.../file?sig=...'
+curl -T "${FILE?}" 'https://us-central.manta.mnx.io/.../3769442F-CE21-4668-A5F1-C8A15705917B?sig=...'
 
 Then run 'manta-transfer 3769442F-CE21-4668-A5F1-C8A15705917B' to get download instructions.
 ```
@@ -54,7 +54,7 @@ Then run 'manta-transfer 3769442F-CE21-4668-A5F1-C8A15705917B' to get download i
 On the source machine:
 ```bash
 $ FILE=/path/to/myfile.tar.gz
-$ curl -X PUT -T "${FILE?}" 'https://us-central.manta.mnx.io/.../file?sig=...'
+$ curl -T "${FILE?}" 'https://us-central.manta.mnx.io/.../3769442F-CE21-4668-A5F1-C8A15705917B?sig=...'
 ```
 
 Back on your machine:
@@ -62,12 +62,12 @@ Back on your machine:
 $ manta-transfer 3769442F-CE21-4668-A5F1-C8A15705917B
 On the destination computer, run:
 
-curl 'https://us-central.manta.mnx.io/.../file?sig=...' > downloaded_file
+curl 'https://us-central.manta.mnx.io/.../3769442F-CE21-4668-A5F1-C8A15705917B?sig=...' > downloaded_file
 ```
 
 On the destination machine:
 ```bash
-$ curl 'https://us-central.manta.mnx.io/.../file?sig=...' > downloaded_file
+$ curl 'https://us-central.manta.mnx.io/.../3769442F-CE21-4668-A5F1-C8A15705917B?sig=...' > downloaded_file
 ```
 
 ## Reference
