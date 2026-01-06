@@ -1,0 +1,59 @@
+#!/bin/bash
+
+set -e
+
+usage() {
+    echo "Usage:"
+    echo "  manta-transfer create    - Create a new transfer and get upload instructions"
+    echo "  manta-transfer <UUID>    - Get download instructions for an existing transfer"
+    exit 1
+}
+
+create_transfer() {
+    # Generate a UUID
+    uuid=$(uuidgen)
+
+    # Create the directory in Manta
+    mmkdir -p "~~/stor/${uuid}"
+
+    # Sign a PUT URL (default expiry should be fine, but could be customized)
+    signed_url=$(msign -m PUT "~~/stor/${uuid}/file")
+
+    echo "Transfer created: ${uuid}"
+    echo ""
+    echo "On the source computer, set the file path and run:"
+    echo ""
+    echo "FILE=/path/to/file/to/upload"
+    echo "curl -X PUT -T \"\${FILE?}\" '${signed_url}'"
+    echo ""
+    echo "Then run 'manta-transfer ${uuid}' to get download instructions."
+}
+
+get_transfer() {
+    local uuid="$1"
+
+    # Sign a GET URL for downloading
+    signed_url=$(msign -m GET "~~/stor/${uuid}/file")
+
+    echo "On the destination computer, run:"
+    echo ""
+    echo "curl '${signed_url}' > downloaded_file"
+}
+
+# Main logic
+if [[ $# -lt 1 ]]; then
+    usage
+fi
+
+case "$1" in
+    create)
+        create_transfer
+        ;;
+    -h|--help|help)
+        usage
+        ;;
+    *)
+        # Assume it's a UUID for download
+        get_transfer "$1"
+        ;;
+esac
